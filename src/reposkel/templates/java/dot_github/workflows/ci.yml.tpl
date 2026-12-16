@@ -17,11 +17,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: maven
-      - run: mvn -B verify
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build
 
   # Dogfooding: generate STRUCTURE.md using projdoc
   projdoc:
+    continue-on-error: true
     name: Generate STRUCTURE.md (projdoc)
     runs-on: ubuntu-latest
     steps:
@@ -40,8 +41,25 @@ jobs:
           path: STRUCTURE.md
           retention-days: 7
 
+  # Dogfooding: self-navigate Java/Kotlin sources using source-navigator
+  source-navigator:
+    continue-on-error: true
+    name: Self-navigate Java/Kotlin (source-navigator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install source-navigator
+        run: pip install git+https://github.com/hemat-token/source-navigator@main
+      - name: Run source-navigator (dry-run)
+        run: python -m source_navigator . --dry-run
+        continue-on-error: true
+
   # Dogfooding: analyze build logs using runbook-tool
   runbook:
+    continue-on-error: true
     name: Analyze build logs (runbook-tool)
     runs-on: ubuntu-latest
     steps:
@@ -52,10 +70,10 @@ jobs:
       - name: Install runbook-tool
         run: pip install git+https://github.com/hemat-token/runbook-tool@main
       - name: Run build to generate logs
-        run: mvn -B verify 2>&1 | tee maven.log || true
-      - name: Run runbook-tool on maven log
+        run: ./gradlew build 2>&1 | tee gradle.log || true
+      - name: Run runbook-tool on gradle log
         run: |
-          python -m runbookgen . --log-file maven.log --format markdown,ai --output runbook-out || true
+          python -m runbookgen . --log-file gradle.log --format markdown,ai --output runbook-out || true
       - name: Upload runbook
         uses: actions/upload-artifact@v7
         with:

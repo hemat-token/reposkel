@@ -23,6 +23,7 @@ jobs:
 
   # Dogfooding: generate STRUCTURE.md using projdoc
   projdoc:
+    continue-on-error: true
     name: Generate STRUCTURE.md (projdoc)
     runs-on: ubuntu-latest
     steps:
@@ -43,6 +44,7 @@ jobs:
 
   # Dogfooding: self-navigate Kotlin sources using source-navigator
   source-navigator:
+    continue-on-error: true
     name: Self-navigate Kotlin (source-navigator)
     runs-on: ubuntu-latest
     steps:
@@ -58,6 +60,7 @@ jobs:
 
   # Dogfooding: analyze build logs using runbook-tool
   runbook:
+    continue-on-error: true
     name: Analyze build logs (runbook-tool)
     runs-on: ubuntu-latest
     steps:

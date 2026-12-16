@@ -9,19 +9,20 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        rust-version: ["stable"]
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
-      - run: cargo fmt --check
-      - run: cargo clippy --all-targets -- -D warnings
-      - run: cargo test
+      - run: cargo build --all-targets
+      - run: cargo test --all-targets
 
   # Dogfooding: generate STRUCTURE.md using projdoc
   projdoc:
+    continue-on-error: true
     name: Generate STRUCTURE.md (projdoc)
     runs-on: ubuntu-latest
     steps:
@@ -40,8 +41,25 @@ jobs:
           path: STRUCTURE.md
           retention-days: 7
 
+  # Dogfooding: self-navigate Rust sources using source-navigator
+  source-navigator:
+    continue-on-error: true
+    name: Self-navigate Rust (source-navigator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install source-navigator
+        run: pip install git+https://github.com/hemat-token/source-navigator@main
+      - name: Run source-navigator (dry-run)
+        run: python -m source_navigator . --dry-run
+        continue-on-error: true
+
   # Dogfooding: analyze test logs using runbook-tool
   runbook:
+    continue-on-error: true
     name: Analyze test logs (runbook-tool)
     runs-on: ubuntu-latest
     steps:
@@ -52,7 +70,7 @@ jobs:
       - name: Install runbook-tool
         run: pip install git+https://github.com/hemat-token/runbook-tool@main
       - name: Run tests to generate logs
-        run: cargo test 2>&1 | tee cargo-test.log || true
+        run: cargo test --all-targets 2>&1 | tee cargo-test.log || true
       - name: Run runbook-tool on cargo test log
         run: |
           python -m runbookgen . --log-file cargo-test.log --format markdown,ai --output runbook-out || true

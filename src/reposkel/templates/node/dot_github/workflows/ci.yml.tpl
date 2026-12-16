@@ -12,20 +12,21 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
       matrix:
-        node-version: ["22", "24"]
+        node-version: ["20", "22"]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-      - run: npm install
-      - run: npm run lint --if-present
+          cache: "npm"
+      - run: npm ci
+      - run: npm run lint
       - run: npm test
 
   # Dogfooding: generate STRUCTURE.md using projdoc
   projdoc:
+    continue-on-error: true
     name: Generate STRUCTURE.md (projdoc)
     runs-on: ubuntu-latest
     steps:
@@ -44,8 +45,25 @@ jobs:
           path: STRUCTURE.md
           retention-days: 7
 
+  # Dogfooding: self-navigate JS/TS sources using source-navigator
+  source-navigator:
+    continue-on-error: true
+    name: Self-navigate JS/TS (source-navigator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install source-navigator
+        run: pip install git+https://github.com/hemat-token/source-navigator@main
+      - name: Run source-navigator (dry-run)
+        run: python -m source_navigator . --dry-run
+        continue-on-error: true
+
   # Dogfooding: analyze test logs using runbook-tool
   runbook:
+    continue-on-error: true
     name: Analyze test logs (runbook-tool)
     runs-on: ubuntu-latest
     steps:

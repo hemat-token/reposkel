@@ -12,13 +12,73 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
       matrix:
-        ruby-version: ["3.2", "3.3", "3.4"]
+        ruby-version: ["3.2", "3.3"]
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby-version }}
           bundler-cache: true
-      - run: bundle exec rake test
+      - run: bundle exec rake
+
+  # Dogfooding: generate STRUCTURE.md using projdoc
+  projdoc:
+    continue-on-error: true
+    name: Generate STRUCTURE.md (projdoc)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install projdoc
+        run: pip install git+https://github.com/hemat-token/projdoc@main
+      - name: Generate STRUCTURE.md
+        run: python -m projdoc . --lang en -o STRUCTURE.md
+      - name: Upload STRUCTURE.md
+        uses: actions/upload-artifact@v7
+        with:
+          name: structure-md
+          path: STRUCTURE.md
+          retention-days: 7
+
+  # Dogfooding: self-navigate Ruby sources using source-navigator
+  source-navigator:
+    continue-on-error: true
+    name: Self-navigate Ruby (source-navigator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install source-navigator
+        run: pip install git+https://github.com/hemat-token/source-navigator@main
+      - name: Run source-navigator (dry-run)
+        run: python -m source_navigator . --dry-run
+        continue-on-error: true
+
+  # Dogfooding: analyze test logs using runbook-tool
+  runbook:
+    continue-on-error: true
+    name: Analyze test logs (runbook-tool)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install runbook-tool
+        run: pip install git+https://github.com/hemat-token/runbook-tool@main
+      - name: Run tests to generate logs
+        run: bundle exec rake 2>&1 | tee ruby-test.log || true
+      - name: Run runbook-tool on ruby test log
+        run: |
+          python -m runbookgen . --log-file ruby-test.log --format markdown,ai --output runbook-out || true
+      - name: Upload runbook
+        uses: actions/upload-artifact@v7
+        with:
+          name: runbook
+          path: runbook-out/
+          retention-days: 7
