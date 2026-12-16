@@ -1,0 +1,4 @@
+# Files that legitimately mention AI markers or placeholders as examples.
+src/reposkel/templates/*
+docs/*
+tests/*

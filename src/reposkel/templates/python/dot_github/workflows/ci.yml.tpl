@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [@@branch@@]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: pytest
+
+  # Dogfooding: generate STRUCTURE.md using projdoc
+  projdoc:
+    name: Generate STRUCTURE.md (projdoc)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install projdoc
+        run: pip install git+https://github.com/<OWNER>/projdoc@main
+      - name: Generate STRUCTURE.md
+        run: python -m projdoc . --lang en -o STRUCTURE.md
+      - name: Upload STRUCTURE.md
+        uses: actions/upload-artifact@v4
+        with:
+          name: structure-md
+          path: STRUCTURE.md
+          retention-days: 7
+
+  # Dogfooding: analyze test logs using runbook-tool
+  runbook:
+    name: Analyze test logs (runbook-tool)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install runbook-tool
+        run: pip install git+https://github.com/<OWNER>/runbook-tool@main
+      - name: Run tests to generate logs
+        run: pytest -q 2>&1 | tee pytest.log || true
+      - name: Run runbook-tool on pytest log
+        run: |
+          python -m runbookgen . --log-file pytest.log --format markdown,ai --output runbook-out || true
+      - name: Upload runbook
+        uses: actions/upload-artifact@v4
+        with:
+          name: runbook
+          path: runbook-out/
+          retention-days: 7
+
+  # Dogfooding: self-navigate if Kotlin sources exist
+  source-navigator:
+    name: Self-navigate Kotlin (source-navigator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install source-navigator
+        run: pip install git+https://github.com/<OWNER>/source-navigator@main
+      - name: Check for Kotlin files
+        id: kt-check
+        run: |
+          if find . -name "*.kt" | grep -q .; then
+            echo "has_kt=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_kt=false" >> $GITHUB_OUTPUT
+          fi
+      - name: Run source-navigator (dry-run)
+        if: steps.kt-check.outputs.has_kt == 'true'
+        run: python -m source_navigator . --dry-run
+        continue-on-error: true

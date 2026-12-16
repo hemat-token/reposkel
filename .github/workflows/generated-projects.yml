@@ -1,0 +1,93 @@
+name: Generated projects
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - type: python
+            cmd: python -m pip install -e ".[dev]" && ruff check . && pytest
+          - type: node
+            cmd: npm install && npm test
+          - type: typescript
+            cmd: npm install && npm test
+          - type: go
+            cmd: go vet ./... && go test ./...
+          - type: rust
+            cmd: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+          - type: ruby
+            cmd: bundle install && bundle exec rake test
+          - type: php
+            cmd: composer install --no-interaction && vendor/bin/phpunit
+          - type: cpp
+            cmd: cmake -S . -B build && cmake --build build && ctest --test-dir build --output-on-failure
+          - type: java
+            cmd: mvn -B verify
+          - type: dart
+            cmd: dart pub get && dart format --output=none --set-exit-if-changed . && dart analyze --fatal-infos && dart test
+          - type: elixir
+            cmd: mix deps.get && mix format --check-formatted && mix test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - uses: dart-lang/setup-dart@v1
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.17"
+          otp-version: "27"
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+      - name: Install reposkel
+        run: python -m pip install .
+      - name: Generate a ${{ matrix.type }} project
+        run: >
+          reposkel init "Smoke Test" --type ${{ matrix.type }} --author CI
+          --description "Smoke test" --owner ci-owner --package-id org.acme.smoke
+          -o "$RUNNER_TEMP/proj"
+      - name: Build and test it
+        working-directory: ${{ runner.temp }}/proj
+        run: ${{ matrix.cmd }}
+
+  swift:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install reposkel
+        run: python -m pip install .
+      - name: Generate a swift project
+        run: >
+          reposkel init "Smoke Test" --type swift --author CI
+          --description "Smoke test" --owner ci-owner -o "$RUNNER_TEMP/proj"
+      - name: Build and test it
+        working-directory: ${{ runner.temp }}/proj
+        run: swift build && swift test
