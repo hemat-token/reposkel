@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reposkel"
-version = "0.0.1"
+version = "0.3.0"
 description = "Generate a professional public-repository skeleton so an AI model only fills the marked lines."
 readme = "README.md"
 requires-python = ">=3.10"
