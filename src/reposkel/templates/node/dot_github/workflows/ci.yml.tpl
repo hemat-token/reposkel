@@ -16,8 +16,8 @@ jobs:
       matrix:
         node-version: ["22", "24"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm install
@@ -29,8 +29,8 @@ jobs:
     name: Generate STRUCTURE.md (projdoc)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install projdoc
@@ -38,7 +38,7 @@ jobs:
       - name: Generate STRUCTURE.md
         run: python -m projdoc . --lang en -o STRUCTURE.md
       - name: Upload STRUCTURE.md
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: structure-md
           path: STRUCTURE.md
@@ -49,8 +49,8 @@ jobs:
     name: Analyze test logs (runbook-tool)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install runbook-tool
@@ -61,7 +61,7 @@ jobs:
         run: |
           python -m runbookgen . --log-file npm-test.log --format markdown,ai --output runbook-out || true
       - name: Upload runbook
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: runbook
           path: runbook-out/
