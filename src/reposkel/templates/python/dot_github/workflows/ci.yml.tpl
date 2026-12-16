@@ -38,7 +38,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install projdoc
-        run: pip install git+https://github.com/hemat-token/projdoc_repo@main
+        run: pip install git+https://github.com/hemat-token/projdoc_repo@master
       - name: Generate STRUCTURE.md
         run: python -m projdoc . --lang en -o STRUCTURE.md
       - name: Upload STRUCTURE.md
@@ -59,7 +59,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install runbook-tool
-        run: pip install git+https://github.com/hemat-token/runbook-tool@main
+        run: pip install git+https://github.com/hemat-token/runbook-tool@master
       - name: Run tests to generate logs
         run: pytest -q 2>&1 | tee pytest.log || true
       - name: Run runbook-tool on pytest log
@@ -83,7 +83,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install source-navigator
-        run: pip install git+https://github.com/hemat-token/source-navigator@main
+        run: pip install git+https://github.com/hemat-token/source-navigator@master
       - name: Check for Kotlin files
         id: kt-check
         run: |
