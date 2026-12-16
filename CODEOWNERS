@@ -1,0 +1,28 @@
+# reposkel - Code Owners
+
+# Global owners (fallback)
+* @hemat-token
+
+# Core scaffolding
+/src/reposkel/scaffold.py @hemat-token
+/src/reposkel/templates/ @hemat-token
+
+# Commands
+/src/reposkel/cli.py @hemat-token
+/src/reposkel/checks.py @hemat-token
+/src/reposkel/tasks.py @hemat-token
+
+# Licenses
+/src/reposkel/licenses.py @hemat-token
+
+# Configuration
+/src/reposkel/config.py @hemat-token
+
+# UI
+/src/reposkel/ui.py @hemat-token
+
+# Tests
+/tests/ @hemat-token
+
+# Documentation
+/docs/ @hemat-token

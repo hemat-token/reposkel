@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install projdoc
-        run: pip install git+https://github.com/<OWNER>/projdoc@main
+        run: pip install git+https://github.com/hemat-token/projdoc@main
       - name: Generate STRUCTURE.md
         run: python -m projdoc . --lang en -o STRUCTURE.md
       - name: Upload STRUCTURE.md
@@ -49,7 +49,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install runbook-tool
-        run: pip install git+https://github.com/<OWNER>/runbook-tool@main
+        run: pip install git+https://github.com/hemat-token/runbook-tool@main
       - name: Run tests to generate logs
         run: dart test 2>&1 | tee dart-test.log || true
       - name: Run runbook-tool on dart test log

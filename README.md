@@ -2,12 +2,12 @@
 
 > Generate a professional public-repository skeleton, so an AI model only fills in the marked lines.
 
-[![CI](https://github.com/<OWNER>/reposkel/actions/workflows/ci.yml/badge.svg)](https://github.com/<OWNER>/reposkel/actions/workflows/ci.yml)
+[![CI](https://github.com/hemat-token/reposkel/actions/workflows/ci.yml/badge.svg)](https://github.com/hemat-token/reposkel/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/reposkel)](https://pypi.org/project/reposkel/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-**Ecosystem:** [projdoc](https://github.com/<OWNER>/projdoc) · [source-navigator](https://github.com/<OWNER>/source-navigator) · [runbook-tool](https://github.com/<OWNER>/runbook-tool) — *4 tools that dogfood each other in CI*
+**Ecosystem:** [projdoc](https://github.com/hemat-token/projdoc) · [source-navigator](https://github.com/hemat-token/source-navigator) · [runbook-tool](https://github.com/hemat-token/runbook-tool) — *4 tools that dogfood each other in CI*
 
 Indonesian version: [README.id.md](README.id.md).
 
@@ -130,9 +130,9 @@ Project ini **dibangun saling pakai** dengan 3 tools saudara — lihat CI [`.git
 
 | Tool | Peran di CI reposkel |
 |------|----------------------|
-| **[projdoc](https://github.com/<OWNER>/projdoc)** | Generate `STRUCTURE.md` untuk project ini (lihat artifact `structure-md`) |
-| **[runbook-tool](https://github.com/<OWNER>/runbook-tool)** | Analisis log `pytest` sendiri → hasil `ai-task.md` (lihat artifact `runbook-self`) |
-| **[source-navigator](https://github.com/<OWNER>/source-navigator)** | (opsional) Navigasi Kotlin jika project type `kotlin`/`android` |
+| **[projdoc](https://github.com/hemat-token/projdoc)** | Generate `STRUCTURE.md` untuk project ini (lihat artifact `structure-md`) |
+| **[runbook-tool](https://github.com/hemat-token/runbook-tool)** | Analisis log `pytest` sendiri → hasil `ai-task.md` (lihat artifact `runbook-self`) |
+| **[source-navigator](https://github.com/hemat-token/source-navigator)** | (opsional) Navigasi Kotlin jika project type `kotlin`/`android` |
 
 > Artifact CI: `structure-md`, `runbook-self`, `self-demo` (generate skeleton via self).
 
