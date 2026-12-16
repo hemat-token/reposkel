@@ -32,7 +32,6 @@ jobs:
         run: reposkel --help
 
   # Dogfooding: generate STRUCTURE.md for this project using projdoc
-  continue-on-error: true
   projdoc:
     continue-on-error: true
     name: Generate STRUCTURE.md (projdoc dogfooding)
@@ -55,8 +54,8 @@ jobs:
           retention-days: 7
 
   # Dogfooding: analyze own test logs with runbook-tool
-  continue-on-error: true
   runbook-self:
+    continue-on-error: true
     name: Analyze own test logs (runbook-tool dogfooding)
     runs-on: ubuntu-latest
     steps:
@@ -80,7 +79,6 @@ jobs:
           retention-days: 7
 
   # Dogfooding: generate a demo skeleton using reposkel (self)
-  continue-on-error: true
   self-demo:
     continue-on-error: true
     name: Generate demo skeleton (self dogfooding)
